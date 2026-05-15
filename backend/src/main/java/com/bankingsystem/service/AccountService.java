@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.bankingsystem.dto.AccountRequest;
+import com.bankingsystem.dto.AccountStatusUpdateRequest;
 import com.bankingsystem.model.Account;
 import com.bankingsystem.model.Customer;
 import com.bankingsystem.repository.AccountRepository;
@@ -71,6 +72,19 @@ public class AccountService {
         }
 
         accountRepository.delete(account);
+    }
+
+    public Account updateAccountStatus(Long accountId, AccountStatusUpdateRequest request) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        String normalizedStatus = request.getStatus().trim().toUpperCase();
+        if (!normalizedStatus.equals("ACTIVE") && !normalizedStatus.equals("FROZEN") && !normalizedStatus.equals("CLOSED")) {
+            throw new RuntimeException("Invalid account status");
+        }
+
+        account.setStatus(normalizedStatus);
+        return accountRepository.save(account);
     }
 
     private String generateAccountNumber() {

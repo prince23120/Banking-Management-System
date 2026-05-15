@@ -36,4 +36,23 @@ public class CustomerService {
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
     }
+
+    public Customer updateCustomer(Long customerId, CustomerRequest request) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        customerRepository.findByEmail(normalizedEmail)
+                .filter(existing -> !existing.getId().equals(customerId))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("Customer email already exists");
+                });
+
+        customer.setFullName(request.getFullName().trim());
+        customer.setEmail(normalizedEmail);
+        customer.setPhoneNumber(request.getPhoneNumber().trim());
+        customer.setAddress(request.getAddress());
+
+        return customerRepository.save(customer);
+    }
 }

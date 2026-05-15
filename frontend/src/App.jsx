@@ -12,7 +12,14 @@ function App() {
     <Routes>
       <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
+      <Route
+        path="/signup"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <SignupPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/dashboard"
         element={
